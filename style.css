@@ -1,0 +1,684 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #f0f2f5;
+  color: #1a1a2e;
+}
+
+.hidden {
+  display: none !important;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  transition: 0.25s;
+}
+
+input,
+select,
+button {
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+input,
+select {
+  border: 1px solid #d1d5db;
+  outline: none;
+  width: 100%;
+  background: #fff;
+}
+
+button:hover {
+  opacity: 0.88;
+}
+
+#loginPage {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+}
+
+.authWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+}
+
+.authBrand {
+  text-align: center;
+  color: #fff;
+}
+
+.authBrand h1 {
+  font-size: 32px;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.authBrand p {
+  font-size: 14px;
+  color: #a0aec0;
+}
+
+.authCard {
+  background: #fff;
+  width: 100%;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.authTabs {
+  display: flex;
+}
+
+.authTab {
+  flex: 1;
+  padding: 14px;
+  background: #f0f2f5;
+  color: #555;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 0;
+}
+
+.authTab.active {
+  background: #fff;
+  color: #0f3460;
+  border-bottom: 3px solid #0f3460;
+}
+
+.authForm {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.authForm label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: -6px;
+}
+
+.authForm button[type="submit"] {
+  background: #0f3460;
+  color: #fff;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.authSwitch {
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.authSwitch span {
+  color: #0f3460;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.authError {
+  color: #dc2626;
+  font-size: 13px;
+  background: #fef2f2;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border-left: 3px solid #dc2626;
+}
+
+#dashboard {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 230px;
+  background: #1a1a2e;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 100;
+}
+
+.sidebarTop {
+  padding: 22px 20px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #e2b96f;
+  margin-bottom: 4px;
+}
+
+#welcomeText {
+  font-size: 13px;
+  color: #a0aec0;
+}
+
+.sidebarNav {
+  flex: 1;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.navBtn {
+  background: transparent;
+  color: #cbd5e0;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navBtn:hover,
+.navBtn.active {
+  background: rgba(226, 185, 111, 0.15);
+  color: #e2b96f;
+}
+
+.sidebarBottom {
+  padding: 12px 10px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebarBottom button {
+  background: transparent;
+  color: #a0aec0;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebarBottom button:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.mainContent {
+  margin-left: 230px;
+  flex: 1;
+  padding: 20px 24px;
+}
+
+.dashSection {
+  max-width: 100px;
+}
+
+.sectionTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 16px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: #fff;
+  padding: 18px 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+}
+
+.card p {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.balanceCard {
+  border-left: 4px solid #e2b96f;
+}
+
+.incomeColor {
+  color: #16a34a !important;
+}
+
+.expenseColor {
+  color: #dc2626 !important;
+}
+
+.chartContainer {
+  background: #fff;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+}
+
+#financeChart {
+  width: 100%;
+  max-height: 260px;
+}
+
+.transactionForm {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formGroup label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.submitBtn {
+  background: #0f3460;
+  color: #fff;
+  font-weight: 600;
+  padding: 11px 24px;
+  border-radius: 8px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.controls select {
+  width: 160px;
+}
+
+.filterGroup {
+  display: flex;
+  gap: 8px;
+}
+
+.filter {
+  background: #fff;
+  border: 1px solid #d1d5db;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #374151;
+}
+
+.filter.active {
+  background: #0f3460;
+  color: #fff;
+  border-color: #0f3460;
+}
+
+.transactions {
+  background: #fff;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+}
+
+#transactionList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#transactionList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #f8f9fb;
+  border-left: 5px solid #e2b96f;
+}
+
+.transactionInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.transactionTitle {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.transactionCategory {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.transactionDate {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.transactionAmount {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.incomeAmount {
+  color: #16a34a;
+}
+
+.expenseAmount {
+  color: #dc2626;
+}
+
+.deleteBtn {
+  margin-left: 16px;
+  background: #fee2e2;
+  color: #dc2626;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.deleteBtn:hover {
+  background: #dc2626;
+  color: #fff;
+}
+
+.profileCard {
+  background: #fff;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.setting label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.settingButtons {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+#saveProfile {
+  background: #0f3460;
+  color: #fff;
+  flex: 1;
+  font-weight: 600;
+}
+
+#resetData {
+  background: #fee2e2;
+  color: #dc2626;
+  flex: 1;
+  font-weight: 600;
+}
+
+#resetData:hover {
+  background: #dc2626;
+  color: #fff;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 999;
+}
+
+.modalContent {
+  width: 360px;
+  background: #fff;
+  padding: 24px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.modalContent h2 {
+  text-align: center;
+  font-size: 18px;
+}
+
+.modalContent p {
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.modalButtons {
+  display: flex;
+  gap: 10px;
+}
+
+.modalButtons button {
+  flex: 1;
+  font-weight: 600;
+}
+
+#confirmReset {
+  background: #dc2626;
+  color: #fff;
+}
+
+#cancelReset {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.dark body,
+.dark {
+  background: #0d0d1a;
+  color: #e2e8f0;
+}
+
+.dark .sectionTitle {
+  color: #e2e8f0;
+}
+
+.dark .card,
+.dark .transactionForm,
+.dark .transactions,
+.dark .chartContainer,
+.dark .modalContent,
+.dark .profileCard {
+  background: #1e1e30;
+  color: #e2e8f0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.dark .card p {
+  color: #a0aec0;
+}
+
+.dark .card h2 {
+  color: #e2e8f0;
+}
+
+.dark input,
+.dark select {
+  background: #2d2d44;
+  color: #e2e8f0;
+  border: 1px solid #3d3d5c;
+}
+
+.dark #transactionList li {
+  background: #252538;
+}
+
+.dark .filter {
+  background: #2d2d44;
+  color: #e2e8f0;
+  border-color: #3d3d5c;
+}
+
+.dark .filter.active {
+  background: #0f3460;
+  color: #fff;
+  border-color: #0f3460;
+}
+
+.dark .deleteBtn {
+  background: #3d1515;
+  color: #f87171;
+}
+
+.dark .deleteBtn:hover {
+  background: #dc2626;
+  color: #fff;
+}
+
+.dark .mainContent {
+  background: #0d0d1a;
+}
+
+.dark #cancelReset {
+  background: #2d2d44;
+  color: #e2e8f0;
+}
+
+.dark .formGroup label,
+.dark .setting label {
+  color: #cbd5e0;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .sidebarTop {
+    width: 100%;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: none;
+  }
+
+  .sidebarNav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+
+  .sidebarBottom {
+    flex-direction: row;
+    padding: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .mainContent {
+    margin-left: 0;
+    padding: 16px;
+  }
+
+  #dashboard {
+    flex-direction: column;
+  }
+
+  .formRow {
+    grid-template-columns: 1fr;
+  }
+
+  #transactionList li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .deleteBtn {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .modalContent {
+    width: 100%;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filterGroup {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

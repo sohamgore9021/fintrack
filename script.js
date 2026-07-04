@@ -23,21 +23,20 @@ const welcomeText = document.getElementById("welcomeText");
 
 const addTransactionForm = document.getElementById("addTransaction");
 
-const titleInp = document.getElementById("title");
-const amountInp = document.getElementById("amount");
-const typeInp = document.getElementById("type");
-const categoryInp = document.getElementById("category");
-const dateInp = document.getElementById("date");
+const titleInput = document.getElementById("title");
+const amountInput = document.getElementById("amount");
+const typeInput = document.getElementById("type");
+const categoryInput = document.getElementById("category");
+const dateInput = document.getElementById("date");
 
 const transactionList = document.getElementById("transactionList");
 
-const balance = document.getElementById("balance");
-const income = document.getElementById("income");
-const expense = document.getElementById("expense");
+const balanceText = document.getElementById("balance");
+const incomeText = document.getElementById("income");
+const expenseText = document.getElementById("expense");
 
-const currency = document.getElementById("currency");
-
-const filterBtns = document.querySelectorAll(".filter");
+const currencySelect = document.getElementById("currency");
+const filterButtons = document.querySelectorAll(".filter");
 
 const logoutBtn = document.getElementById("logoutBtn");
 const themeBtn = document.getElementById("themeBtn");
@@ -51,17 +50,13 @@ const saveProfileBtn = document.getElementById("saveProfile");
 const profileName = document.getElementById("profileName");
 const profileCurrency = document.getElementById("profileCurrency");
 
-const navBtns = document.querySelectorAll(".navBtn");
-const dashSections = document.querySelectorAll(".dashSection");
-
+const navButtons = document.querySelectorAll(".navBtn");
+const sections = document.querySelectorAll(".dashSection");
 
 let transactions = [];
-
 let currentFilter = "All";
-
 let currentCurrency = "INR";
-
-let chart;
+let chart = null;
 
 const symbols = {
   INR: "₹",
@@ -71,100 +66,245 @@ const symbols = {
   JPY: "¥",
 };
 
-
 function getUsers() {
-  return JSON.parse(localStorage.getItem("ft_users")) || {};
+  const users = localStorage.getItem("ft_users");
+
+  if (users) {
+    return JSON.parse(users);
+  }
+
+  return {};
 }
 
-function saveUsers(u) {
-  localStorage.setItem("ft_users", JSON.stringify(u));
+function saveUsers(users) {
+  localStorage.setItem("ft_users", JSON.stringify(users));
 }
 
 function getSession() {
   return localStorage.getItem("ft_session");
 }
 
-function loadData(uname) {
-  const raw = localStorage.getItem("ft_" + uname);
-  const data = raw ? JSON.parse(raw) : {};
-
-  transactions = data.transactions || [];
-
-  currentCurrency = data.currency || "INR";
-
-  currency.value = currentCurrency;
-
-  profileCurrency.value = currentCurrency;
-}
-
 function saveData() {
-  const uname = getSession();
+  const username = getSession();
 
-  if (!uname) return;
+  if (!username) {
+    return;
+  }
 
   const data = {
     transactions: transactions,
     currency: currentCurrency,
   };
 
-  localStorage.setItem("ft_" + uname, JSON.stringify(data));
+  localStorage.setItem("ft_" + username, JSON.stringify(data));
 }
 
+function loadData(username) {
+  const savedData = localStorage.getItem("ft_" + username);
+
+  if (savedData) {
+    const data = JSON.parse(savedData);
+    transactions = data.transactions || [];
+    currentCurrency = data.currency || "INR";
+  } else {
+    transactions = [];
+    currentCurrency = "INR";
+  }
+
+  currencySelect.value = currentCurrency;
+  profileCurrency.value = currentCurrency;
+}
 
 function showDashboard(name) {
   loginPage.classList.add("hidden");
-
   dashboard.classList.remove("hidden");
-
   welcomeText.textContent = name;
 }
 
 function showLogin() {
   loginPage.classList.remove("hidden");
-
   dashboard.classList.add("hidden");
-
   loginError.classList.add("hidden");
-
   loginForm.reset();
+  registerForm.reset();
 }
 
-function showSection(id) {
-  dashSections.forEach(function (sec) {
-    sec.classList.add("hidden");
-  });
+function showSection(sectionId) {
+  for (let i = 0; i < sections.length; i++) {
+    sections[i].classList.add("hidden");
+  }
 
-  navBtns.forEach(function (btn) {
-    btn.classList.remove("active");
-  });
+  for (let i = 0; i < navButtons.length; i++) {
+    navButtons[i].classList.remove("active");
+  }
 
-  document.getElementById(id).classList.remove("hidden");
+  const activeSection = document.getElementById(sectionId);
 
-  navBtns.forEach(function (btn) {
-    if (btn.dataset.section === id) btn.classList.add("active");
-  });
+  if (activeSection) {
+    activeSection.classList.remove("hidden");
+  }
+
+  for (let i = 0; i < navButtons.length; i++) {
+    if (navButtons[i].dataset.section === sectionId) {
+      navButtons[i].classList.add("active");
+    }
+  }
 }
 
-function showTab(tab) {
-  if (tab === "login") {
+function showTab(tabName) {
+  if (tabName === "login") {
     loginForm.classList.remove("hidden");
-
     registerForm.classList.add("hidden");
-
     toLogin.classList.add("active");
-
     toRegister.classList.remove("active");
   } else {
     registerForm.classList.remove("hidden");
-
     loginForm.classList.add("hidden");
-
     toRegister.classList.add("active");
-
     toLogin.classList.remove("active");
   }
 }
 
+function formatCurrency(value) {
+  const symbol = symbols[currentCurrency] || "₹";
+  return symbol + Number(value).toFixed(2);
+}
+
+function updateSummary() {
+  let totalIncome = 0;
+  let totalExpense = 0;
+
+  for (let i = 0; i < transactions.length; i++) {
+    const item = transactions[i];
+
+    if (item.type === "Income") {
+      totalIncome += item.amount;
+    } else {
+      totalExpense += item.amount;
+    }
+  }
+
+  incomeText.textContent = formatCurrency(totalIncome);
+  expenseText.textContent = formatCurrency(totalExpense);
+  balanceText.textContent = formatCurrency(totalIncome - totalExpense);
+}
+
+function createTransactionItem(item, index) {
+  const listItem = document.createElement("li");
+
+  const leftSide = document.createElement("div");
+  leftSide.className = "transactionInfo";
+
+  const title = document.createElement("span");
+  title.className = "transactionTitle";
+  title.textContent = item.title;
+
+  const category = document.createElement("span");
+  category.className = "transactionCategory";
+  category.textContent = item.category + " • " + item.type;
+
+  const date = document.createElement("span");
+  date.className = "transactionDate";
+  date.textContent = item.date;
+
+  leftSide.appendChild(title);
+  leftSide.appendChild(category);
+  leftSide.appendChild(date);
+
+  const rightSide = document.createElement("div");
+
+  const amount = document.createElement("span");
+  amount.className = "transactionAmount";
+
+  if (item.type === "Income") {
+    amount.classList.add("incomeAmount");
+    amount.textContent = "+ " + formatCurrency(item.amount);
+  } else {
+    amount.classList.add("expenseAmount");
+    amount.textContent = "- " + formatCurrency(item.amount);
+  }
+
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "deleteBtn";
+  deleteButton.textContent = "Delete";
+
+  deleteButton.addEventListener("click", function () {
+    transactions.splice(index, 1);
+    saveData();
+    renderTransactions();
+    updateSummary();
+    updateChart();
+  });
+
+  rightSide.appendChild(amount);
+  rightSide.appendChild(document.createElement("br"));
+  rightSide.appendChild(deleteButton);
+
+  listItem.appendChild(leftSide);
+  listItem.appendChild(rightSide);
+  transactionList.appendChild(listItem);
+}
+
+function renderTransactions() {
+  transactionList.innerHTML = "";
+
+  for (let i = 0; i < transactions.length; i++) {
+    const item = transactions[i];
+
+    if (currentFilter === "All" || currentFilter === item.type) {
+      createTransactionItem(item, i);
+    }
+  }
+}
+
+function updateChart() {
+  let incomeTotal = 0;
+  let expenseTotal = 0;
+
+  for (let i = 0; i < transactions.length; i++) {
+    if (transactions[i].type === "Income") {
+      incomeTotal += transactions[i].amount;
+    } else {
+      expenseTotal += transactions[i].amount;
+    }
+  }
+
+  const canvas = document.getElementById("financeChart");
+
+  if (chart) {
+    chart.destroy();
+  }
+
+  if (canvas) {
+    chart = new Chart(canvas, {
+      type: "bar",
+      data: {
+        labels: ["Income", "Expense"],
+        datasets: [
+          {
+            label: "Amount",
+            data: [incomeTotal, expenseTotal],
+            backgroundColor: ["#16a34a", "#dc2626"],
+            borderRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: "rgba(0,0,0,0.05)" },
+          },
+        },
+      },
+    });
+  }
+}
 
 toLogin.addEventListener("click", function () {
   showTab("login");
@@ -182,61 +322,52 @@ switchToLogin.addEventListener("click", function () {
   showTab("login");
 });
 
-
 loginForm.addEventListener("submit", function (e) {
   e.preventDefault();
 
-  const uname = userName.value.trim().toLowerCase();
-  const pass = userPass.value;
-
+  const username = userName.value.trim().toLowerCase();
+  const password = userPass.value;
   const users = getUsers();
 
-  if (!users[uname] || users[uname].pass !== pass) {
+  if (!users[username] || users[username].pass !== password) {
     loginError.classList.remove("hidden");
     return;
   }
 
   loginError.classList.add("hidden");
+  localStorage.setItem("ft_session", username);
 
-  localStorage.setItem("ft_session", uname);
-
-  loadData(uname);
-
-  showDashboard(users[uname].name);
-
+  loadData(username);
+  showDashboard(users[username].name);
   renderTransactions();
-
   updateSummary();
-
   updateChart();
-
   showSection("overview");
 });
-
 
 registerForm.addEventListener("submit", function (e) {
   e.preventDefault();
 
   const name = regName.value.trim();
-  const uname = regUser.value.trim().toLowerCase();
-  const pass = regPass.value;
-  const confirm = regConfirm.value;
+  const username = regUser.value.trim().toLowerCase();
+  const password = regPass.value;
+  const confirmPassword = regConfirm.value;
 
   registerError.classList.add("hidden");
 
-  if (!name || !uname || !pass || !confirm) {
+  if (!name || !username || !password || !confirmPassword) {
     registerError.textContent = "All fields are required.";
     registerError.classList.remove("hidden");
     return;
   }
 
-  if (pass !== confirm) {
+  if (password !== confirmPassword) {
     registerError.textContent = "Passwords do not match.";
     registerError.classList.remove("hidden");
     return;
   }
 
-  if (pass.length < 4) {
+  if (password.length < 4) {
     registerError.textContent = "Password must be at least 4 characters.";
     registerError.classList.remove("hidden");
     return;
@@ -244,264 +375,94 @@ registerForm.addEventListener("submit", function (e) {
 
   const users = getUsers();
 
-  if (users[uname]) {
+  if (users[username]) {
     registerError.textContent = "Username already taken.";
     registerError.classList.remove("hidden");
     return;
   }
 
-  users[uname] = { name: name, pass: pass };
+  users[username] = {
+    name: name,
+    pass: password,
+  };
 
   saveUsers(users);
-
-  localStorage.setItem("ft_session", uname);
+  localStorage.setItem("ft_session", username);
 
   transactions = [];
-
   currentCurrency = "INR";
-
   saveData();
 
   registerForm.reset();
-
   showDashboard(name);
-
   renderTransactions();
-
   updateSummary();
-
   updateChart();
-
   showSection("overview");
 });
 
-
 logoutBtn.addEventListener("click", function () {
   localStorage.removeItem("ft_session");
-
   transactions = [];
-
   showLogin();
 });
-
-
-function formatCurrency(val) {
-  return symbols[currentCurrency] + val.toFixed(2);
-}
-
-function updateSummary() {
-  let tot_inc = 0;
-  let tot_exp = 0;
-
-  transactions.forEach(function (t) {
-    if (t.type === "Income") {
-      tot_inc += t.amount;
-    } else {
-      tot_exp += t.amount;
-    }
-  });
-
-  income.textContent = formatCurrency(tot_inc);
-
-  expense.textContent = formatCurrency(tot_exp);
-
-  balance.textContent = formatCurrency(tot_inc - tot_exp);
-}
-
-function createTxn(t, index) {
-  const li = document.createElement("li");
-
-  const left = document.createElement("div");
-  left.className = "transactionInfo";
-
-  const tTitle = document.createElement("span");
-  tTitle.className = "transactionTitle";
-  tTitle.textContent = t.title;
-
-  const tCat = document.createElement("span");
-  tCat.className = "transactionCategory";
-  tCat.textContent = t.category + " • " + t.type;
-
-  const tDate = document.createElement("span");
-  tDate.className = "transactionDate";
-  tDate.textContent = t.date;
-
-  left.append(tTitle);
-  left.append(tCat);
-  left.append(tDate);
-
-  const right = document.createElement("div");
-
-  const amt = document.createElement("span");
-  amt.className = "transactionAmount";
-
-  if (t.type === "Income") {
-    amt.classList.add("incomeAmount");
-
-    amt.textContent = "+ " + formatCurrency(t.amount);
-  } else {
-    amt.classList.add("expenseAmount");
-
-    amt.textContent = "- " + formatCurrency(t.amount);
-  }
-
-  const delBtn = document.createElement("button");
-  delBtn.className = "deleteBtn";
-  delBtn.textContent = "Delete";
-
-  delBtn.addEventListener("click", function () {
-    transactions.splice(index, 1);
-
-    saveData();
-
-    renderTransactions();
-
-    updateSummary();
-
-    updateChart();
-  });
-
-  right.append(amt);
-  right.append(document.createElement("br"));
-  right.append(delBtn);
-
-  li.append(left);
-  li.append(right);
-
-  transactionList.append(li);
-}
-
-function renderTransactions() {
-  transactionList.innerHTML = "";
-
-  transactions.forEach(function (t, index) {
-    if (currentFilter === "All") {
-      createTxn(t, index);
-    } else if (currentFilter === t.type) {
-      createTxn(t, index);
-    }
-  });
-}
-
 
 addTransactionForm.addEventListener("submit", function (e) {
   e.preventDefault();
 
-  const t = {
-    title: titleInp.value,
-    amount: Number(amountInp.value),
-    type: typeInp.value,
-    category: categoryInp.value,
-    date: dateInp.value,
+  const newTransaction = {
+    title: titleInput.value,
+    amount: Number(amountInput.value),
+    type: typeInput.value,
+    category: categoryInput.value,
+    date: dateInput.value,
   };
 
-  transactions.push(t);
-
+  transactions.push(newTransaction);
   saveData();
-
   renderTransactions();
-
   updateSummary();
-
   updateChart();
-
   addTransactionForm.reset();
 });
 
+for (let i = 0; i < filterButtons.length; i++) {
+  filterButtons[i].addEventListener("click", function () {
+    for (let j = 0; j < filterButtons.length; j++) {
+      filterButtons[j].classList.remove("active");
+    }
 
-filterBtns.forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    filterBtns.forEach(function (b) {
-      b.classList.remove("active");
-    });
-
-    btn.classList.add("active");
-
-    currentFilter = btn.dataset.filter;
-
+    this.classList.add("active");
+    currentFilter = this.dataset.filter;
     renderTransactions();
   });
-});
+}
 
-
-currency.addEventListener("change", function () {
-  currentCurrency = currency.value;
-
+currencySelect.addEventListener("change", function () {
+  currentCurrency = currencySelect.value;
   saveData();
-
   updateSummary();
-
   renderTransactions();
 });
-
-
-function updateChart() {
-  let inc = 0;
-  let exp = 0;
-
-  transactions.forEach(function (t) {
-    if (t.type === "Income") inc += t.amount;
-    else exp += t.amount;
-  });
-
-  const ctx = document.getElementById("financeChart");
-
-  if (chart) {
-    chart.destroy();
-  }
-
-  chart = new Chart(ctx, {
-    type: "bar",
-    data: {
-      labels: ["Income", "Expense"],
-      datasets: [
-        {
-          label: "Amount",
-          data: [inc, exp],
-          backgroundColor: ["#16a34a", "#dc2626"],
-          borderRadius: 6,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          grid: { color: "rgba(0,0,0,0.05)" },
-        },
-      },
-    },
-  });
-}
-
-
-const savedTheme = localStorage.getItem("theme");
-
-if (savedTheme === "dark") {
-  document.body.classList.add("dark");
-
-  themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i> Theme';
-}
 
 themeBtn.addEventListener("click", function () {
   document.body.classList.toggle("dark");
 
   if (document.body.classList.contains("dark")) {
     localStorage.setItem("theme", "dark");
-
     themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i> Theme';
   } else {
     localStorage.setItem("theme", "light");
-
     themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i> Theme';
   }
 });
 
+const savedTheme = localStorage.getItem("theme");
+
+if (savedTheme === "dark") {
+  document.body.classList.add("dark");
+  themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i> Theme';
+}
 
 resetDataBtn.addEventListener("click", function () {
   resetModal.classList.remove("hidden");
@@ -512,22 +473,18 @@ cancelReset.addEventListener("click", function () {
 });
 
 confirmReset.addEventListener("click", function () {
-  const uname = getSession();
+  const username = getSession();
 
-  if (uname) localStorage.removeItem("ft_" + uname);
+  if (username) {
+    localStorage.removeItem("ft_" + username);
+  }
 
   transactions = [];
-
   transactionList.innerHTML = "";
-
   updateSummary();
-
   updateChart();
-
   resetModal.classList.add("hidden");
-
   localStorage.removeItem("ft_session");
-
   showLogin();
 });
 
@@ -537,43 +494,35 @@ window.addEventListener("click", function (e) {
   }
 });
 
-
 saveProfileBtn.addEventListener("click", function () {
   const newName = profileName.value.trim();
   const newCurrency = profileCurrency.value;
+  const username = getSession();
 
-  const uname = getSession();
-
-  if (!uname) return;
+  if (!username) {
+    return;
+  }
 
   const users = getUsers();
 
-  if (newName && users[uname]) {
-    users[uname].name = newName;
-
+  if (newName && users[username]) {
+    users[username].name = newName;
     saveUsers(users);
-
     welcomeText.textContent = newName;
   }
 
   currentCurrency = newCurrency;
-
-  currency.value = currentCurrency;
-
+  currencySelect.value = currentCurrency;
   saveData();
-
   updateSummary();
-
   renderTransactions();
 });
 
-
-navBtns.forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    showSection(btn.dataset.section);
+for (let i = 0; i < navButtons.length; i++) {
+  navButtons[i].addEventListener("click", function () {
+    showSection(this.dataset.section);
   });
-});
-
+}
 
 const session = getSession();
 
@@ -582,15 +531,10 @@ if (session) {
   const name = users[session] ? users[session].name : session;
 
   loadData(session);
-
   showDashboard(name);
-
   renderTransactions();
-
   updateSummary();
-
   updateChart();
-
   showSection("overview");
 } else {
   showLogin();
